@@ -1,0 +1,63 @@
+name = "mb5_minimax_cert"
+version = "1.0.0"
+defaultTargets = ["MB5MinimaxCert", "PalomarSolution"]
+
+[[lean_lib]]
+name = "MB5Core"
+
+[[lean_lib]]
+name = "Opening0"
+
+[[lean_lib]]
+name = "Opening1"
+
+[[lean_lib]]
+name = "Opening2"
+
+[[lean_lib]]
+name = "Opening3"
+
+[[lean_lib]]
+name = "Opening4"
+
+[[lean_lib]]
+name = "Opening5"
+
+[[lean_lib]]
+name = "Opening6"
+
+[[lean_lib]]
+name = "Opening7"
+
+[[lean_lib]]
+name = "Opening8"
+
+[[lean_lib]]
+name = "Opening9"
+
+[[lean_lib]]
+name = "Opening10"
+
+[[lean_lib]]
+name = "Opening11"
+
+[[lean_lib]]
+name = "Opening12"
+
+[[lean_lib]]
+name = "Opening13"
+
+[[lean_lib]]
+name = "Opening14"
+
+[[lean_lib]]
+name = "Opening15"
+
+[[lean_lib]]
+name = "MB5MinimaxCert"
+
+[[lean_lib]]
+name = "PalomarChallenge"
+
+[[lean_lib]]
+name = "PalomarSolution"
