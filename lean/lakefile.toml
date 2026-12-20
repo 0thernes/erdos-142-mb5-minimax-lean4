@@ -1,6 +1,12 @@
 name = "mb5_minimax_cert"
-version = "2.0.0"
-defaultTargets = ["MatchGame", "PalomarSolution"]
+version = "2.1.0"
+defaultTargets = ["MatchGame", "PalomarSolution", "Comparison"]
+
+[[lean_lib]]
+name = "LastSquare"
+
+[[lean_lib]]
+name = "Comparison"
 
 [[lean_lib]]
 name = "Strict"

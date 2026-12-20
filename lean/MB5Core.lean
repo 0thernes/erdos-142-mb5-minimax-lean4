@@ -2,8 +2,12 @@ module
 -- SPDX-License-Identifier: Apache-2.0
 -- Copyright (c) 2026 Alexander Stephen Donahue
 /-!
-# Pure-Kernel Zero-Mathlib Lean 4.35.0 Soundness Core for `M_BF(5) = 32`
-Zero `sorry`, zero `native_decide`, zero `Classical.choice`, zero Mathlib.
+# Certificate data and the historical game on 32 squares
+
+The original MakerWins.movePlay accepts an empty reply set. Its soundness
+lemmas alone cannot certify a win in the intended game. The guarded proof
+uses these data in Strict.lean. Comparison.lean checks the public predicate
+against the independent five-point rules. Only the upper bound is proved.
 -/
 set_option autoImplicit false
 

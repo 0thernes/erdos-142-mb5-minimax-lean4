@@ -21,6 +21,8 @@ In [version 1](https://github.com/0thernes/erdos-142-mb5-minimax-lean4/tree/68f6
 | [`MatchGame.line_iff` and `rules_iff`](lean/MatchGame.lean) | The enumerated line masks and the direct five-point definition agree. Both formulations of the guarded game agree. |
 | [`MatchGame.interval_win`](lean/MatchGame.lean) | The conclusion is `IntervalGame.Claim`, defined without importing the certificate, its masks or its checker. |
 | [`MB5MinimaxCert.Palomar.target_mb5_32_maker_wins`](lean/PalomarSolution.lean) | The guarded rule is carried into the comparison target. |
+| [`Comparison.rules_iff` and `from_target`](lean/Comparison.lean) | The active comparison predicate agrees with the independent game on every mask pair. Its opening theorem implies the direct five-point claim. |
+| [`Comparison.last_iff`, `issue_one` and `last_win`](lean/Comparison.lean) | The public predicate rejects the issue 1 draw and accepts the last-square win. |
 
 ## The final move
 
@@ -45,15 +47,20 @@ cd lean
 lake build
 lake env lean -j1 -DwarningAsError=true LastSquare.lean > ../last-square.actual
 diff -u ../review/LastSquare.axioms.txt ../last-square.actual
-lake env lean -DwarningAsError=true VerifyAxioms.lean
+lake env lean -j1 -DwarningAsError=true VerifyAxioms.lean > ../target.actual
+diff -u ../review/VerifyAxioms.axioms.txt ../target.actual
+lake env lean -j1 -DwarningAsError=true Comparison.lean > ../comparison.actual
+diff -u ../review/Comparison.axioms.txt ../comparison.actual
 lake env leanchecker --fresh MatchGame
 lake env leanchecker --fresh PalomarSolution
+lake env leanchecker --fresh LastSquare
+lake env leanchecker --fresh Comparison
 cd ..
 python -I -B review/bridge_check.py
 ```
 
 The independent Python replay parses the 16 opening files, reconstructs all 112 progressions and checks 79,394 reachable nodes and 1,640,486 replies. Stored nodes have at least four replies. The reply count excludes implicit replies inside forks. Controls cover a drawn last square, a last-square win, an occupied move, a missing reply and an invalid child. The no-line control tests each opening.
 
-The corrected opening theorem and the independent interval theorem report `propext`, `Classical.choice` and `Quot.sound`. The challenge file is a comparison template containing one intentional `sorry`. It is excluded from the proof targets. The independently compiled parity test has no proof imports. The checksum file covers the archive contents apart from itself. For provenance, record the Git commit as well as the file digests.
+The comparison equivalence, the last-square criterion and both terminal examples use only `propext` and `Quot.sound`. The corrected opening theorem and the independent interval theorem report `propext`, `Classical.choice` and `Quot.sound`. The challenge file is a comparison template containing one intentional `sorry`. It is excluded from the proof targets. The independently compiled parity test has no proof imports. The checksum file covers the archive contents apart from itself. For provenance, record the Git commit as well as the file digests.
 
 Alexander Stephen Donahue · [ORCID](https://orcid.org/0009-0006-8168-9648) · Apache-2.0. The author used AI assistance for implementation, verification and writing. Independent peer review has yet to take place.

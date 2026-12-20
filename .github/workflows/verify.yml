@@ -20,14 +20,23 @@ jobs:
         with:
           persist-credentials: false
 
-      - name: Install elan and Lean 4.35.0
+      - name: Check every tracked file before building
         run: |
-          curl -sSf https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
+          set -euo pipefail
+          git ls-files | grep -vxF CHECKSUMS.sha256 | LC_ALL=C sort > "$RUNNER_TEMP/files"
+          cut -c67- CHECKSUMS.sha256 | LC_ALL=C sort | diff -u "$RUNNER_TEMP/files" -
+          sha256sum -c CHECKSUMS.sha256
+
+      - name: Install pinned elan and Lean
+        working-directory: ${{ runner.temp }}
+        run: |
+          set -euo pipefail
+          curl -fsSL --retry 3 -o elan.tar.gz https://github.com/leanprover/elan/releases/download/v4.5.0/elan-x86_64-unknown-linux-gnu.tar.gz
+          echo '797beeb1244d07a6887942f85b32b5c03339c5a69adbb24ffa6ca747eb6bd5e4  elan.tar.gz' | sha256sum -c -
+          tar -xzf elan.tar.gz elan-init
+          ./elan-init -y --no-modify-path --default-toolchain none
           echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
           "$HOME/.elan/bin/elan" toolchain install leanprover/lean4:v4.35.0
-
-      - name: Verify SHA-256 checksums
-        run: sha256sum -c CHECKSUMS.sha256
 
       - name: Test all legal replies, both final moves and the no-line control
         run: |
@@ -37,9 +46,10 @@ jobs:
       - name: Build the corrected comparison target and independent interval proof
         working-directory: lean
         run: |
+          set -euo pipefail
           lake build
-          lake env lean -DwarningAsError=true VerifyAxioms.lean | tee "$RUNNER_TEMP/dependencies.txt"
-          grep -Fx "'MB5MinimaxCert.Palomar.target_mb5_32_maker_wins' depends on axioms: [propext, Classical.choice, Quot.sound]" "$RUNNER_TEMP/dependencies.txt"
+          lake env lean -j1 -DwarningAsError=true VerifyAxioms.lean > "$RUNNER_TEMP/dependencies.txt"
+          diff -u ../review/VerifyAxioms.axioms.txt "$RUNNER_TEMP/dependencies.txt"
 
       - name: Verify the last-square criterion, the issue 1 draw and an immediate win
         working-directory: lean
@@ -47,11 +57,20 @@ jobs:
           lake env lean -j1 -DwarningAsError=true LastSquare.lean > "$RUNNER_TEMP/last-square.actual"
           diff -u ../review/LastSquare.axioms.txt "$RUNNER_TEMP/last-square.actual"
 
+      - name: Compare the public predicate with the interval rules on every pair of masks
+        working-directory: lean
+        run: |
+          set -euo pipefail
+          lake env lean -j1 -DwarningAsError=true Comparison.lean > "$RUNNER_TEMP/comparison.actual"
+          diff -u ../review/Comparison.axioms.txt "$RUNNER_TEMP/comparison.actual"
+
       - name: Recheck the independent game equivalences and axiom reports
         run: python3 -I -B review/bridge_check.py
 
-      - name: Replay both final modules with the Lean kernel
+      - name: Replay the proofs and both terminal outcomes with the Lean kernel
         working-directory: lean
         run: |
           lake env leanchecker --fresh MatchGame
           lake env leanchecker --fresh PalomarSolution
+          lake env leanchecker --fresh LastSquare
+          lake env leanchecker --fresh Comparison

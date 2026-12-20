@@ -1,0 +1,3 @@
+'Terminal.mb5_32_strict' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Boundary.separation' depends on axioms: [propext, Quot.sound]
+'MB5MinimaxCert.Palomar.target_mb5_32_maker_wins' depends on axioms: [propext, Classical.choice, Quot.sound]

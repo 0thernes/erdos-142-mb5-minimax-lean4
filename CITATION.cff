@@ -6,7 +6,7 @@ authors:
   - family-names: Donahue
     given-names: Alexander Stephen
     orcid: "https://orcid.org/0009-0006-8168-9648"
-version: "2.0.0"
+version: "2.1.0"
 license: Apache-2.0
 repository-code: "https://github.com/0thernes/erdos-142-mb5-minimax-lean4"
 keywords:

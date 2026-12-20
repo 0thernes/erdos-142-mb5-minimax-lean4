@@ -1,10 +1,12 @@
 \documentclass[11pt]{article}
 \usepackage[letterpaper,margin=1in]{geometry}
-\usepackage[T1]{fontenc}
+\usepackage{fontspec}
 \usepackage{amsmath,amssymb,amsthm}
 \usepackage[colorlinks=true,allcolors=blue]{hyperref}
 \newtheorem{theorem}{Theorem}
-\pagestyle{empty}
+\hypersetup{pdftitle={The last square in the 32-point progression game},
+pdfauthor={Alexander Stephen Donahue},pdfsubject={Comparison of two guarded rules for five-term progressions}}
+\pagestyle{plain}
 \setlength{\parindent}{0pt}
 \setlength{\parskip}{5pt}
 \begin{document}
@@ -12,7 +14,7 @@
 {\Large\bfseries The last square in the 32-point progression game}\\[5pt]
 Alexander Stephen Donahue \enspace $\cdot$ \enspace
 \href{https://orcid.org/0009-0006-8168-9648}{0009-0006-8168-9648}\\
-Independent Researcher, Spokane, Washington \enspace $\cdot$ \enspace 20 December 2026
+Independent researcher \enspace $\cdot$ \enspace 20 December 2026
 \end{center}
 \textbf{Question.} Can a certificate of a win continue after Maker takes the last
 square without completing a line? In the
@@ -62,6 +64,52 @@ Lean checks \texttt{LastSquare.last\_iff}, \texttt{issue\_one} and
 \texttt{MatchGame.line\_iff} to replace existential line search by a mask test.
 These checks concern the terminal rule. The opening strategy and any lower
 bound on the board size require separate arguments.
+
+\newpage
+\section*{Does the comparison theorem use the same rules?}
+
+The comparison problem defines its own predicate $P$ in
+\texttt{PalomarSolution.lean}. It searches a list of line masks.
+The independent game in \texttt{IntervalGame.lean} uses the pointwise
+condition $A$ of Theorem~1. For an upper bound it would be enough to
+transport the opening wins in one direction. To test the definitions,
+we check both directions on arbitrary masks.
+
+\begin{theorem}
+For all pairs of 32-bit masks $M,B$, the comparison predicate
+$P(M,B)$ is equivalent to $W(M,B)$.
+\end{theorem}
+\begin{proof}
+Each comparison mask is constructed from a starting square $a$ and a
+difference $d\in\{1,\ldots,8\}$ satisfying $a+4d<32$. Its bits are exactly
+the five points of that line. Conversely every such line is enumerated,
+since $4d\leq31$ implies $d\leq7$. A bitwise containment test therefore
+succeeds exactly when $A(M)$ holds. This is the line equivalence
+\texttt{MatchGame.line\_iff}.
+
+Proceed by induction on a derivation of $P$. The existing-line and
+immediate-win cases transfer by the line equivalence. In the continuation
+case retain the same free square $x$ and the witness of a legal reply.
+For every legal reply $y$, the induction hypothesis gives the required
+$W$ derivation for $(M\cup\{x\},B\cup\{y\})$. Conversely, induct on a
+derivation of $W$, transferring the two line tests backwards and keeping
+the same move, reply witness and complete family of child derivations.
+This proves both implications without using the opening certificates.
+\end{proof}
+
+\textbf{Consequences.} Theorem~1 now holds also for $P$. The two rows
+on the preceding page give opposing outcomes under the actual comparison
+predicate. Applying Theorem~2 to its certified opening result gives
+$W(\varnothing,\{b\})$ for every $0\leq b<32$. This last step uses the
+separate 32-square strategy. A lower bound at 31 requires its own proof.
+
+\textbf{Verification.} In \texttt{Comparison.lean} the equivalence,
+last-square corollary and examples use only \texttt{propext} and
+\texttt{Quot.sound}. The opening result \texttt{from\_target} also
+uses \texttt{Classical.choice}. Run the commands in the repository
+README with Lean 4.35.0 and compare the named dependency reports.
+These statements concern the local definitions in this edition.
+An external registry may still refer to an older revision.
 
 {\small AI-assisted research note. No claim of priority or independent peer review.}
 \end{document}
