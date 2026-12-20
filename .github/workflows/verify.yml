@@ -64,6 +64,14 @@ jobs:
           lake env lean -j1 -DwarningAsError=true Comparison.lean > "$RUNNER_TEMP/comparison.actual"
           diff -u ../review/Comparison.axioms.txt "$RUNNER_TEMP/comparison.actual"
 
+      - name: Verify the pinned Atlas definitions and the remaining threshold hypothesis
+        working-directory: lean
+        run: |
+          set -euo pipefail
+          test "$(git hash-object --no-filters BreakerFirst.lean)" = 8a88fe78f22b512d0f876046d299311ae651ed10
+          lake env lean -j1 -DwarningAsError=true BoundaryTransfer.lean > "$RUNNER_TEMP/transfer.actual"
+          diff -u ../review/BoundaryTransfer.axioms.txt "$RUNNER_TEMP/transfer.actual"
+
       - name: Recheck the independent game equivalences and axiom reports
         run: python3 -I -B review/bridge_check.py
 
@@ -74,3 +82,5 @@ jobs:
           lake env leanchecker --fresh PalomarSolution
           lake env leanchecker --fresh LastSquare
           lake env leanchecker --fresh Comparison
+          lake env leanchecker --fresh BreakerFirst
+          lake env leanchecker --fresh BoundaryTransfer

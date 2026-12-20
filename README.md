@@ -24,6 +24,12 @@ In [version 1](https://github.com/0thernes/erdos-142-mb5-minimax-lean4/tree/68f6
 | [`Comparison.rules_iff` and `from_target`](lean/Comparison.lean) | The active comparison predicate agrees with the independent game on every mask pair. Its opening theorem implies the direct five-point claim. |
 | [`Comparison.last_iff`, `issue_one` and `last_win`](lean/Comparison.lean) | The public predicate rejects the issue 1 draw and accepts the last-square win. |
 
+## What carries over to the Atlas
+
+[BoundaryTransfer.lean](lean/BoundaryTransfer.lean) connects 32-bit masks with sets of natural numbers. It proves `BreakerFirst.BF 32` in the [unchanged Atlas definitions](https://github.com/0thernes/erdos-142-atlas/blob/7e15fbaf11f65d5cd2e5de180e555d4f7bde500e/lab/mb5_boundary/BreakerFirst.lean), included here as [BreakerFirst.lean](lean/BreakerFirst.lean) under Apache-2.0. The source has Git blob ID `8a88fe78f22b512d0f876046d299311ae651ed10`.
+
+The remaining hypothesis of `BoundaryTransfer.threshold_of_lower` is `∀ x, x < 15 → ¬Reply 31 15 x`. All these coordinates start at zero. The [31-cell search](https://github.com/0thernes/erdos-142-atlas/blob/7e15fbaf11f65d5cd2e5de180e555d4f7bde500e/lab/mb5_boundary/check31.cpp) uses one-based coordinates in its output. Its computation is separate from the Lean proof. The conditional threshold theorem leaves that hypothesis explicit.
+
 ## The final move
 
 For **any pair of masks with exactly one free square** x, Maker wins if and only if adding x leaves Maker with five points in arithmetic progression. The equivalence includes the case in which a line already exists. It is independent of the opening strategy.
@@ -51,10 +57,14 @@ lake env lean -j1 -DwarningAsError=true VerifyAxioms.lean > ../target.actual
 diff -u ../review/VerifyAxioms.axioms.txt ../target.actual
 lake env lean -j1 -DwarningAsError=true Comparison.lean > ../comparison.actual
 diff -u ../review/Comparison.axioms.txt ../comparison.actual
+lake env lean -j1 -DwarningAsError=true BoundaryTransfer.lean > ../transfer.actual
+diff -u ../review/BoundaryTransfer.axioms.txt ../transfer.actual
 lake env leanchecker --fresh MatchGame
 lake env leanchecker --fresh PalomarSolution
 lake env leanchecker --fresh LastSquare
 lake env leanchecker --fresh Comparison
+lake env leanchecker --fresh BreakerFirst
+lake env leanchecker --fresh BoundaryTransfer
 cd ..
 python -I -B review/bridge_check.py
 ```

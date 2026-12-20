@@ -31,7 +31,7 @@ sources:
   author_endorsement: participated
   note: 'The corrected certificate proves the upper bound of 32. The lower bound requires separate evidence.'
 status:
-  scope: 'Every Breaker opening on 32 squares admits a Maker win under the corrected rules. The comparator uses a nonempty reply condition. The public comparison rule and the direct interval game agree for every pair of masks. The archived v1 target was weaker. The challenge template has one intentional placeholder and is excluded from the proof counts. The asymptotic problem remains open.'
+  scope: 'Every Breaker opening on 32 squares admits a Maker win under the corrected rules. The comparator uses a nonempty reply condition. The public comparison rule and the direct interval game agree for every pair of masks. The archived v1 target was weaker. The challenge template has one intentional placeholder and is excluded from the proof counts. The Atlas upper premise is proved. The exact threshold still assumes the 31-cell lower premise. The asymptotic problem remains open.'
   sorry_count: 0
   sorry_in_definitions: 0
   axioms:
@@ -73,6 +73,26 @@ status:
     - Quot.sound
   - declaration: Comparison.from_target
     file: Comparison.lean
+    sorry_count: 0
+    axioms:
+    - propext
+    - Classical.choice
+    - Quot.sound
+  - declaration: BoundaryTransfer.transfer_win
+    file: BoundaryTransfer.lean
+    sorry_count: 0
+    axioms:
+    - propext
+    - Quot.sound
+  - declaration: BoundaryTransfer.upper
+    file: BoundaryTransfer.lean
+    sorry_count: 0
+    axioms:
+    - propext
+    - Classical.choice
+    - Quot.sound
+  - declaration: BoundaryTransfer.threshold_of_lower
+    file: BoundaryTransfer.lean
     sorry_count: 0
     axioms:
     - propext

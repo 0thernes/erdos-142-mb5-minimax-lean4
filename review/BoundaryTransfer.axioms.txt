@@ -1,0 +1,3 @@
+'BoundaryTransfer.transfer_win' depends on axioms: [propext, Quot.sound]
+'BoundaryTransfer.upper' depends on axioms: [propext, Classical.choice, Quot.sound]
+'BoundaryTransfer.threshold_of_lower' depends on axioms: [propext, Classical.choice, Quot.sound]

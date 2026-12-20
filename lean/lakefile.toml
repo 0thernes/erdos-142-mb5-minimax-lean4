@@ -1,6 +1,12 @@
 name = "mb5_minimax_cert"
 version = "2.1.0"
-defaultTargets = ["MatchGame", "PalomarSolution", "Comparison"]
+defaultTargets = ["MatchGame", "PalomarSolution", "Comparison", "BoundaryTransfer"]
+
+[[lean_lib]]
+name = "BreakerFirst"
+
+[[lean_lib]]
+name = "BoundaryTransfer"
 
 [[lean_lib]]
 name = "LastSquare"

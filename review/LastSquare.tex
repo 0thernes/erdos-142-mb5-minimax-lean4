@@ -111,5 +111,60 @@ README with Lean 4.35.0 and compare the named dependency reports.
 These statements concern the local definitions in this edition.
 An external registry may still refer to an older revision.
 
+\newpage
+\setlength{\emergencystretch}{5em}
+\section*{Transfer to the Atlas threshold problem}
+
+The Atlas source \texttt{BreakerFirst.lean} uses predicates on natural
+numbers for the two sets of occupied cells. It requires Maker's next move
+to lie in a specified set of allowed moves. Write $U_n(A,B)$ for its
+predicate \texttt{Win} with all moves allowed. In the following argument
+all coordinates are zero-based. For a mask $m$ and a predicate $A$, put
+\[
+ R(m,A)\quad\Longleftrightarrow\quad
+ \forall i<32,\;\bigl(\text{bit }i\text{ of }m\text{ is set}\ \Longleftrightarrow\ A(i)\bigr).
+\]
+No condition is imposed on $A(i)$ beyond the board.
+
+\begin{theorem}
+If $R(m,A)$, $R(b,B)$ and $W(m,b)$ hold, then $U_{32}(A,B)$ holds.
+Consequently Maker wins on 32 cells for every opening.
+\end{theorem}
+\begin{proof}
+Adding bit $x$ represents adjoining $x$ to the corresponding set.
+The free-cell tests agree for every index, since both require $x<32$
+and exclude membership in both occupied sets. A line in a mask supplies
+the five membership proofs by reading its bits at $a+id$ for
+$i=0,1,2,3,4$.
+
+Induct on the mask strategy. An existing line transfers directly.
+An immediate winning move transfers using the updated representation.
+For a continuation, keep the same legal move and transfer the witness
+of a legal reply. Given any free reply in the set game, the reverse
+free-cell implication makes it legal in the mask game. Apply the
+induction hypothesis to that child with both representations updated.
+The witness and the universal reply together give the required step.
+Finally, mask zero represents the empty set and the opening mask
+represents the singleton chosen by Breaker. Theorem~2 and the verified
+opening strategy therefore supply all 32 openings.
+\end{proof}
+
+\textbf{Remaining premise.}
+For Maker to lose after Breaker opens at the centre on 31 cells, it
+suffices by reflection to rule out each first move $0\leq x<15$.
+The theorem \texttt{threshold\_of\_lower} in \texttt{BoundaryTransfer.lean} proves
+\[
+ \bigl(\forall x<15,\ \neg\mathrm{Reply}(31,15,x)\bigr)
+ \ \Longrightarrow\ \mathrm{Threshold}(32).
+\]
+The cited Atlas computation is separate evidence for the premise.
+This implication does not supply a formal proof of that premise.
+
+\textbf{Source.} A.\ S.\ Donahue,
+\href{https://github.com/0thernes/erdos-142-atlas/blob/7e15fbaf11f65d5cd2e5de180e555d4f7bde500e/lab/mb5_boundary/BreakerFirst.lean}{\textit{Breaker-first 5-AP thresholds}},
+Atlas revision \texttt{7e15fbaf}. The imported file is included unchanged.
+The transfer uses \texttt{propext} and \texttt{Quot.sound}. The
+opening and conditional threshold also use \texttt{Classical.choice}.
+
 {\small AI-assisted research note. No claim of priority or independent peer review.}
 \end{document}
