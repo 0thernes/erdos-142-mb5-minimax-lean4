@@ -75,6 +75,9 @@ jobs:
       - name: Recheck the independent game equivalences and axiom reports
         run: python3 -I -B review/bridge_check.py
 
+      - name: Reject a provable target with the reply condition disabled
+        run: python3 -I -B review/test_guard.py
+
       - name: Replay the proofs and both terminal outcomes with the Lean kernel
         working-directory: lean
         run: |

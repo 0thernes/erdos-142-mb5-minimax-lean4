@@ -34,7 +34,7 @@ The remaining hypothesis of `BoundaryTransfer.threshold_of_lower` is `∀ x, x <
 
 For **any pair of masks with exactly one free square** x, Maker wins if and only if adding x leaves Maker with five points in arithmetic progression. The equivalence includes the case in which a line already exists. It is independent of the opening strategy.
 
-[Proof in Lean](lean/LastSquare.lean) · [One-page derivation](review/LastSquare.pdf) · [TeX source](review/LastSquare.tex) · [Dependencies](review/LastSquare.axioms.txt)
+[Proof in Lean](lean/LastSquare.lean) · [Three-page proof and Atlas transfer](review/LastSquare.pdf) · [TeX source](review/LastSquare.tex) · [Dependencies](review/LastSquare.axioms.txt)
 
 | Test | Maker mask | Breaker mask | Free square | Expected result |
 |---|---:|---:|---:|---|
@@ -67,9 +67,12 @@ lake env leanchecker --fresh BreakerFirst
 lake env leanchecker --fresh BoundaryTransfer
 cd ..
 python -I -B review/bridge_check.py
+python -I -B review/test_guard.py
 ```
 
 The independent Python replay parses the 16 opening files, reconstructs all 112 progressions and checks 79,394 reachable nodes and 1,640,486 replies. Stored nodes have at least four replies. The reply count excludes implicit replies inside forks. Controls cover a drawn last square, a last-square win, an occupied move, a missing reply and an invalid child. The no-line control tests each opening.
+
+The [guard regression](review/test_guard.py) first checks the unmodified comparison. In a temporary directory it then replaces the legal-reply witness by `True`. The opening theorem still compiles. The test requires the independent comparison to reject that change at the reply witness. All proof sources in the checkout remain unchanged. Rebuild the accompanying three-page note with `tectonic review/LastSquare.tex`.
 
 The comparison equivalence, the last-square criterion and both terminal examples use only `propext` and `Quot.sound`. The corrected opening theorem and the independent interval theorem report `propext`, `Classical.choice` and `Quot.sound`. The challenge file is a comparison template containing one intentional `sorry`. It is excluded from the proof targets. The independently compiled parity test has no proof imports. The checksum file covers the archive contents apart from itself. For provenance, record the Git commit as well as the file digests.
 
