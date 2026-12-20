@@ -2,8 +2,8 @@
 # SPDX-License-Identifier: Apache-2.0
 version: v0.4
 project:
-  name: 'Pure-Kernel Zero-Mathlib Lean 4 Proof of M_BF(5) <= 32 (Breaker-First 5-AP Maker-Breaker Game on 32 Points)'
-  description: 'Complete zero-Mathlib, zero-native_decide Lean 4.35.0 proof of M_BF(5) <= 32: for every Breaker opening b in Fin 32 on the 32-point interval {0, ..., 31} (112 5-term arithmetic progressions), Maker has a forced winning strategy. Eliminates the entire C++ minimax solver from the trusted computing base by kernel-checking all 16 symmetry-reduced openings (79,394 DAG nodes, 1,640,486 Breaker replies, split into 16 modular files of 95-291 lines each) plus board-reversal symmetry x -> 31 - x.'
+  name: 'Breaker-first five-term progressions on 32 squares with guarded continuation'
+  description: 'Lean 4.35.0 checks a legal reply witness on each continuation, all 16 certificates and the reflected openings. An independent interval statement requires five marked points of positive common difference. The earlier continuation rule accepted full-board draws.'
   authors:
   - Alexander Stephen Donahue
   responsible_maintainers:
@@ -22,16 +22,16 @@ classification:
   - 11B25
   - 68V15
 sources:
-- title: 'Pure-Kernel Zero-Mathlib Lean 4 Proof of M_BF(5) <= 32'
+- title: 'Terminal positions in a certificate for the Breaker-first five-term progression game'
   authors:
   - Alexander Stephen Donahue
   id: https://github.com/0thernes/erdos-142-mb5-minimax-lean4
   type: original-proof
   relationship: other
   author_endorsement: participated
-  note: Original zero-Mathlib Lean 4.35.0 formalization of the exact Breaker-first 5-AP Maker-Breaker threshold upper bound M_BF(5) <= 32 (paired with erdos-142-atlas lab/mb5_boundary/ for the matching N = 31 Breaker-win lower bound, giving M_BF(5) = 32; not externally peer reviewed).
+  note: 'The corrected certificate proves the upper bound of 32. The lower bound requires separate evidence.'
 status:
-  scope: 'Unconditional pure-kernel zero-Mathlib Lean 4.35.0 theorem proving Maker wins the Breaker-first 5-AP Maker-Breaker game on {0, ..., 31} against every opening b in Fin 32 (M_BF(5) <= 32). Combined with the matching N = 31 Breaker strategy in erdos-142-atlas/lab/mb5_boundary/, this certifies M_BF(5) = 32. Erdos Problem #142 remains open.'
+  scope: 'Every Breaker opening on 32 squares admits a Maker win under the corrected rules. The comparator uses a nonempty reply condition. The archived v1 target was weaker. The asymptotic problem remains open.'
   sorry_count: 0
   sorry_in_definitions: 0
   axioms:
@@ -56,7 +56,12 @@ automation:
     - Gemini (Antigravity)
     framework: Antigravity
     tool_setup: Zero-Mathlib Lean 4.35.0, leanchecker --fresh, -DwarningAsError=true, DAG strategy certificate generator from erdos-142-atlas/lab/mb5_boundary/.
-  notes: AI-assisted formalization and certificate generation under human oversight; all 79,394 DAG nodes and 1,640,486 replies are checked inside the Lean 4 kernel with zero sorry and zero native_decide.
+  - method: agent
+    models:
+    - OpenAI Codex
+    framework: Codex
+    tool_setup: Lean 4.35.0 and Python 3.12 for the corrected terminal rules, statement comparison and replay.
+  notes: AI-assisted proof engineering, audit and writing under human oversight.
 review:
   status: self-assessed
-  notes: Not externally peer reviewed. Independently checked locally with Lean 4.35.0 (-DwarningAsError=true) and leanchecker --fresh.
+  notes: The comparison template is excluded from proof targets. No independent peer review or registry acceptance is claimed.

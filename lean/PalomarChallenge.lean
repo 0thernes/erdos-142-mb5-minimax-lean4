@@ -40,6 +40,7 @@ inductive MakerWins : UInt32 → UInt32 → Prop where
       MakerWins m b
   | movePlay (m b : UInt32) (x : Nat) (hx : x < 32)
       (hfree : ((m ||| b) &&& bit32 x) = 0)
+      (can : ∃ y : Nat, y < 32 ∧ (((m ||| bit32 x) ||| b) &&& bit32 y) = 0)
       (hnext : ∀ y : Nat, y < 32 →
         (((m ||| bit32 x) ||| b) &&& bit32 y) = 0 →
         MakerWins (m ||| bit32 x) (b ||| bit32 y)) :

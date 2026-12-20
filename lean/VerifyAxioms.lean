@@ -3,5 +3,6 @@ module
 public import MB5MinimaxCert
 public import PalomarSolution
 
-#print axioms MB5MinimaxCert.mb5_32_maker_wins
+#print axioms Terminal.mb5_32_strict
+#print axioms Boundary.separation
 #print axioms MB5MinimaxCert.Palomar.target_mb5_32_maker_wins

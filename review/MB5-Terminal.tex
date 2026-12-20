@@ -1,0 +1,84 @@
+\documentclass[11pt]{article}
+\usepackage{amsmath,amsthm,amssymb}
+\usepackage[margin=1in]{geometry}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newcommand{\W}{\mathsf{Win}}
+\newcommand{\R}{\mathsf{Replies}}
+\title{Terminal positions in a certificate for the\\Breaker-first five-term progression game}
+\author{Alexander Stephen Donahue\\
+\small Independent Researcher, Spokane, Washington\\
+\small\href{https://orcid.org/0009-0006-8168-9648}{ORCID 0009-0006-8168-9648}}
+\date{17 December 2026}
+\setlength{\emergencystretch}{3em}
+\begin{document}
+\maketitle
+\begin{abstract}
+Can the statement of a winning strategy be proved without using the winning condition? For the original 32-square certificate, the answer is yes. With both winning rules removed, the continuation rule alone accepts exactly the positions with an odd number of free squares. This includes every opening. A last-move position witnesses the discrepancy on the actual progression board. We then require an explicit witness that a reply exists at each continuing position. The existing 16 opening certificates satisfy this stricter condition. An independent replay checks 79,394 nodes and 1,640,486 replies. This recovers the upper bound of 32 for the Breaker-first five-term progression game under the corrected rule.
+\end{abstract}
+\noindent\textbf{MSC 2020.} 91A46, 11B25, 68V15.
+
+\section{Introduction}
+The goal in this finite positional game is to occupy every point of a five-term arithmetic progression. An existing Lean certificate~\cite{source} reduces the 32 possible Breaker openings to 16 by reflection. Its continuation rule has a subtle consequence. If there are no legal replies, every reply satisfies any predicate. A proof can therefore be well typed and still leave the last move unchecked. We separate the issue in the statement from the validity of the recorded strategy.
+
+\section{Preliminaries}
+Let $V=\{0,\ldots,31\}$. Breaker moves first. A player takes one unoccupied square per turn. Write $M,B\subset V$ for the disjoint sets held by Maker and Breaker. A line is $\{a+id:0\leq i\leq4\}$ with $a\geq0$, $d\geq1$, $a+4d\leq31$. Thus there are $\sum_{d=1}^7(32-4d)=112$ lines. Maker wins on completing a line. If the board fills first without a line for Maker, Breaker has prevented the win.
+
+Write $A(M)$ for the existence of a line contained in $M$. For a free square $x$ put $M_x=M\cup\{x\}$ and $F_x=V\setminus(M_x\cup B)$. Define $\W(M,B)$ inductively at a Maker turn by the following rules.
+\begin{enumerate}
+\item $A(M)$ implies $\W(M,B)$.
+\item A free $x$ with $A(M_x)$ implies $\W(M,B)$.
+\item A free $x$ with $F_x\ne\varnothing$ and $\W(M_x,B\cup\{y\})$ for every $y\in F_x$ implies $\W(M,B)$.
+\end{enumerate}
+The weak predicate $\W_0$ omits $F_x\ne\varnothing$ in the third rule. The two definitions otherwise agree, each recurring into itself.
+
+\section{Formal proof}
+\begin{theorem}[Line-free parity test]
+Remove the first two rules from $\W_0$, leaving only the universal continuation rule. Write $U$ for the resulting least predicate. For a Maker turn with $k$ free squares, $U$ holds if and only if $k$ is odd. If the same two rules are removed from $\W$, the resulting predicate holds at no position.
+\end{theorem}
+\begin{proof}
+With zero free squares Maker cannot move. With one free square Maker can take it, and the universal statement about replies is true over the empty set. If $k\geq2$, every Maker move admits a reply. For each such reply there are exactly $k-2$ free squares at the next Maker turn. By induction all of these positions satisfy $U$ when $k-2$ is odd, and none do when $k-2$ is even. A free choice for Maker exists, so the result follows. For the guarded rule, the cases $k=0,1$ both fail and the same induction rules out all larger $k$.
+\end{proof}
+
+After any Breaker opening we have $k=31$. Interpret each step of a derivation of $U$ as the third rule of $\W_0$. This proves the original opening statement without inspecting a single line or certificate. The argument applies to any finite board. The Lean formalization below checks the precise 32-bit representation used in the challenge. We next show that the distinction changes the verdict at an attainable position with the original winning condition.
+
+\begin{lemma}
+There is a reachable Maker turn at which $\W_0$ holds and $\W$ fails.
+\end{lemma}
+\begin{proof}
+Represent a set $S$ by the integer $\sum_{i\in S}2^i$. Take $M=1518766954$ and $B=628716693$ in this notation. Their bit counts are 15 and 16, the masks are disjoint, and their union has mask $2^{31}-1$. Thus only square 31 is free. The resulting Maker mask is $3666250602$. Direct testing of all 112 lines shows that neither Maker mask contains a line. The position is reachable by taking the members of $B$ and $M$ alternately in any fixed order, beginning with $B$. A subset of $M$ cannot contain a line. After taking square 31 there are no replies. The third weak rule applies and each strict rule fails.
+\end{proof}
+
+\begin{theorem}
+For each $b\in V$, $\W(\varnothing,\{b\})$ holds. In particular $M_{\mathrm{BF}}(5)\leq32$, where $M_{\mathrm{BF}}(5)$ is the least interval size on which Maker wins with Breaker first.
+\end{theorem}
+\begin{proof}
+Each certificate is a directed acyclic graph. A node records both masks, a free Maker move and a list of codes in ascending order of legal Breaker replies. The existing checker scans every square and consumes one code exactly for each free square. It accepts at the end only if no codes remain. If an accepted list is nonempty, at least one square was free. Otherwise the scan would leave the list unchanged. This is the required witness for the third rule.
+
+Induct on the node index. For each reply, the code either proves a completed line, gives its unique missing free square, exhibits a fork, or references a smaller index with exactly the new masks. The first two cases give the first two rules. In a fork there are two unblocked lines missing respectively $\{u,v_1\}$ and $\{u,v_2\}$, with $u,v_1,v_2$ distinct. After taking $u$, square $v_1$ witnesses that a reply exists. At most one of $v_1,v_2$ can be blocked on that reply. Maker takes the other and wins. The smaller-index case follows from induction. The nonempty-list argument now licenses the continuing move.
+
+The 16 finite trees satisfy both the original node checks and a structural traversal requiring nonempty lists at all leaves. Their last indices have masks $(0,2^b)$ for $0\leq b<16$. Reflection $i\mapsto31-i$ maps lines to lines and free squares to free squares. It carries the reply witness and the universal continuation rule to their reflected versions. This covers the remaining openings.
+\end{proof}
+
+\section{Lean 4 verification architecture}
+The standalone file \texttt{Parity.lean} reproduces the challenge definitions and target signature from~\cite{source}. A duplicate-free list records the available squares. The lemma \texttt{takeOne} proves that a legal bit update erases exactly one list entry. The two directions of \texttt{Parity.iff\_odd} follow by induction on the number of pairs of moves and on the derivation, respectively. The guarded control is \texttt{Parity.no\_guarded}. The proof of the original target uses only \texttt{MakerWins.movePlay} after proving \texttt{Parity.no\_lines\_needed}. The file has no imports.
+
+The file \texttt{Strict.lean} imports \texttt{MB5MinimaxCert} from the pinned source in~\cite{source}. It uses the finite data and theorems \texttt{opening\_valid} directly. The definition \texttt{Terminal.StrictWin} adds the existential guard. Theorems \texttt{populated\_get} and \texttt{strict\_sound} connect the tree traversal and packed reply codes to that guard.
+
+The current challenge and solution require an explicit reply witness. The comparison in the parity test uses the archived version-one files. The replay proves \texttt{Terminal.mb5\_32\_strict} and \texttt{Boundary.separation}.
+
+\paragraph{A statement independent of the certificate.}
+The file \texttt{IntervalGame.lean} has no imports. Its condition \texttt{Five} asks for natural numbers $a,d$ with $d\geq1$ and $a+4d<32$ such that each of the five positions $a+id$ is marked, for $0\leq i<5$. This definition contains no lookup table. To compare the definitions, a bitwise union is contained in a mask exactly when both constituents are. Applying this fact four times turns line-mask containment into the five individual conditions. Conversely, the endpoint inequality forces $a<32$ and $1\leq d\leq7$, so the enumerator includes the required mask. The theorem \texttt{MatchGame.line\_iff} proves the equivalence for every mask. Induction on each winning derivation transfers the rules in both directions. The resulting theorem \texttt{MatchGame.interval\_win} establishes the independent statement for every opening.
+
+\paragraph{Independent check.}
+A Python reader reconstructs the binary trees from the opening literals, following the least significant bit first. It regenerates the line masks, enumerates legal replies and tests the codes directly. All 79,394 nodes are reachable. The minimum number of replies at a stored node is four. The 1,640,486 recorded replies exclude the implicit replies inside a fork. Negative tests reject an occupied move, a missing code, a forward reference and the last-move counterexample. These checks concern the supplied strategy. They do not establish its optimal length.
+
+\paragraph{Scope and disclosure.}
+The lower bound at 31 requires a separate Breaker strategy. This note proves the upper bound, the parity test and the rule separation. It makes no claim to resolve the asymptotic question in Erd\H{o}s problem 142. AI assistance was used for the verification, implementation and writing. This research note has not received independent peer review.
+
+\begin{thebibliography}{9}
+\bibitem{source} A. S. Donahue, \emph{Pure-kernel zero-Mathlib Lean 4 proof of $M_{\mathrm{BF}}(5)\leq32$}, source package \texttt{erdos-142-mb5-minimax-lean4}, revision \href{https://github.com/0thernes/erdos-142-mb5-minimax-lean4/tree/68f6b8f12f60b61eb32edda578ab5b7743fd6463}{\texttt{68f6b8f12f60}}, 2026.
+\bibitem{lean} L. de Moura and S. Ullrich, The Lean 4 theorem prover and programming language, \emph{Automated Deduction -- CADE 28}, LNCS 12699, Springer, 2021, 625--635.
+\end{thebibliography}
+\end{document}

@@ -20,11 +20,10 @@ public import Opening14
 public import Opening15
 
 /-!
-# Complete Pure-Kernel Zero-Mathlib Lean 4.35.0 Proof of `M_BF(5) ≤ 32`
-Verifies ALL 16 Breaker openings (79,394 DAG nodes, 1,640,486 replies) plus board reversal
-symmetry `x ↦ 31 - x`, certifying that Maker has a forced winning strategy in the
-Breaker-First 5-AP Maker–Breaker game on `{0, ..., 31}` with ZERO C++ TCB, ZERO `sorry`,
-ZERO `native_decide`, and strictly standard Lean axioms.
+# Historical rule on 32 squares
+
+This theorem allows continuation with no legal reply. Use Terminal.mb5_32_strict
+or MatchGame.interval_win for the five-term progression game.
 -/
 namespace MB5MinimaxCert
 open MB5Cert
@@ -50,8 +49,7 @@ private theorem wins_lt16 (b : Nat) (hb : b < 16) : MakerWins 0 (bit32 b) := by
   | 15, _ => exact MB5Opening15.opening_wins
   | n + 16, h => omega
 
-/-- **Main Theorem (`M_BF(5) ≤ 32`):** For EVERY Breaker opening `b ∈ {0, ..., 31}` on the
-32-point interval, Maker has a verified forced winning strategy in the 5-AP Maker–Breaker game. -/
+/-- Historical opening target. See Strict.lean for the corrected rule. -/
 theorem mb5_32_maker_wins (b : Fin 32) : MakerWins 0 (bit32 b.val) := by
   if h : b.val < 16 then
     exact wins_lt16 b.val h

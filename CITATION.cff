@@ -1,0 +1,15 @@
+cff-version: 1.2.0
+message: "Please cite the corrected game statement and record the Git revision used for verification."
+title: "Terminal positions in a certificate for the Breaker-first five-term progression game"
+type: software
+authors:
+  - family-names: Donahue
+    given-names: Alexander Stephen
+    orcid: "https://orcid.org/0009-0006-8168-9648"
+version: "2.0.0"
+license: Apache-2.0
+repository-code: "https://github.com/0thernes/erdos-142-mb5-minimax-lean4"
+keywords:
+  - arithmetic progressions
+  - positional games
+  - Lean

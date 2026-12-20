@@ -1,6 +1,15 @@
 name = "mb5_minimax_cert"
-version = "1.0.0"
-defaultTargets = ["MB5MinimaxCert", "PalomarSolution"]
+version = "2.0.0"
+defaultTargets = ["MatchGame", "PalomarSolution"]
+
+[[lean_lib]]
+name = "Strict"
+
+[[lean_lib]]
+name = "IntervalGame"
+
+[[lean_lib]]
+name = "MatchGame"
 
 [[lean_lib]]
 name = "MB5Core"

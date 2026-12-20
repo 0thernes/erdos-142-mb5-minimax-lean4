@@ -10,7 +10,7 @@ zero `admit`, zero `native_decide`, strictly `[propext, Classical.choice, Quot.s
 -/
 module
 
-public import MB5MinimaxCert
+public import Strict
 
 @[expose] public section
 
@@ -43,19 +43,20 @@ inductive MakerWins : UInt32 → UInt32 → Prop where
       MakerWins m b
   | movePlay (m b : UInt32) (x : Nat) (hx : x < 32)
       (hfree : ((m ||| b) &&& bit32 x) = 0)
+      (can : ∃ y : Nat, y < 32 ∧ (((m ||| bit32 x) ||| b) &&& bit32 y) = 0)
       (hnext : ∀ y : Nat, y < 32 →
         (((m ||| bit32 x) ||| b) &&& bit32 y) = 0 →
         MakerWins (m ||| bit32 x) (b ||| bit32 y)) :
       MakerWins m b
 
-private theorem lift_makerWins {m b : UInt32} (h : MB5Cert.MakerWins m b) : MakerWins m b := by
+private theorem lift_makerWins {m b : UInt32} (h : Terminal.StrictWin m b) : MakerWins m b := by
   induction h with
   | already m b hw => exact MakerWins.already m b hw
   | moveWin m b x hx hf hw => exact MakerWins.moveWin m b x hx hf hw
-  | movePlay m b x hx hf _ ih => exact MakerWins.movePlay m b x hx hf ih
+  | movePlay m b x hx hf can _ ih => exact MakerWins.movePlay m b x hx hf can ih
 
 theorem target_mb5_32_maker_wins (b : Fin 32) :
     MakerWins 0 (bit32 b.val) :=
-  lift_makerWins (MB5MinimaxCert.mb5_32_maker_wins b)
+  lift_makerWins (Terminal.mb5_32_strict b)
 
 end MB5MinimaxCert.Palomar

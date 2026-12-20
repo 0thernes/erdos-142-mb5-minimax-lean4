@@ -1,37 +1,46 @@
-# Pure-Kernel Zero-Mathlib Lean 4 Proof of $M_{\mathrm{BF}}(5) \le 32$
+# Breaker-first five-term progressions on 32 squares
 
-- **Author:** Alexander Stephen Donahue (`Alexander S. Donahue`)
-- **ORCID:** [0009-0006-8168-9648](https://orcid.org/0009-0006-8168-9648)
-- **Affiliation:** Independent Researcher, Spokane, Washington, USA
-- **License:** Apache-2.0
-- **Toolchain:** Zero-Mathlib Lean `v4.35.0` (zero `sorry`, zero `admit`, zero `native_decide`, strictly `[propext, Classical.choice, Quot.sound]`)
+Maker can complete a five-term arithmetic progression on $\{0,\ldots,31\}$ against every Breaker opening. In this game Breaker takes the first square. The players then alternate taking one unclaimed square each. Maker wins upon completing a progression of positive common difference. A full board with no Maker progression ends the game in Breaker's favor.
 
-## Theorem
+**Scope.** The result here is $M_{\mathrm{BF}}(5)\le 32$. Establishing equality requires separate evidence for 31 squares. This finite game leaves the asymptotic question of Erdős #142 open.
 
-Let the **Breaker-First 5-AP Maker–Breaker game** be played on $\{0, 1, \dots, 31\}$ (which contains exactly $112$ five-term arithmetic progressions). Breaker claims the first square $b \in \{0, \dots, 31\}$, after which Maker and Breaker alternate claiming unclaimed squares; Maker wins if Maker completes any 5-AP.
+[Paper](review/MB5-Terminal.pdf) · [LaTeX](review/MB5-Terminal.tex) · [Independent definition](lean/IntervalGame.lean) · [Proof](lean/MatchGame.lean) · [Checksums](CHECKSUMS.sha256) · [Citation](CITATION.cff)
 
-**Main Theorem (`MB5MinimaxCert.mb5_32_maker_wins` / `MB5MinimaxCert.Palomar.target_mb5_32_maker_wins`):**
-For every Breaker opening $b \in \mathrm{Fin}\,32$, Maker has a forced winning strategy (`MakerWins 0 (bit32 b.val)`), proving $M_{\mathrm{BF}}(5) \le 32$ purely inside the Lean 4 kernel with **zero C++ trusted computing base**.
+## Why the terminal rule matters
 
-Combined with the matching $N = 31$ Breaker winning strategy verified in `erdos-142-atlas/lab/mb5_boundary/`, this closes $M_{\mathrm{BF}}(5) = 32$.
+In [version 1](https://github.com/0thernes/erdos-142-mb5-minimax-lean4/tree/68f6b8f12f60b61eb32edda578ab5b7743fd6463), the continuation rule asked whether every legal Breaker reply leads to a winning position. When no legal reply exists, that test succeeds even if Maker never forms a line. [Parity.lean](review/Parity.lean) proves that with the winning rules disabled, the old continuation rule alone accepts exactly the positions with an odd number of free squares. Every opening leaves 31 free squares.
 
-## Verification Architecture
+**Version 2 changes the theorem.** The [challenge](lean/PalomarChallenge.lean) and [solution](lean/PalomarSolution.lean) now require a legal Breaker reply before play can continue. An immediate win still counts on the last square. [Issue 1](https://github.com/0thernes/erdos-142-mb5-minimax-lean4/issues/1) records the defect. The archived challenge and solution in the review folder let the parity test check the old statement. The historical theorem `MB5MinimaxCert.mb5_32_maker_wins` in [the original certificate layer](lean/MB5MinimaxCert.lean) still uses the weak predicate.
 
-- `lean/MB5Core.lean` (504 lines): Defines all 112 5-AP bitmasks on `UInt32`, the inductive game-tree predicate `MakerWins`, $O(1)$ bitwise leaf soundness (immediate 1-move wins and 2-threat forks), strong-induction DAG replay soundness, and board-reversal symmetry $x \mapsto 31 - x$.
-- `lean/Opening0.lean` .. `lean/Opening15.lean` (95–291 lines each): All 16 symmetry-reduced Breaker openings (`79,394` DAG nodes, `1,640,486` Breaker replies), each verified purely by Lean's kernel without `native_decide`.
-- `lean/MB5MinimaxCert.lean`: Combines all 16 openings with reversal symmetry to discharge every $b \in \mathrm{Fin}\,32$.
-- `lean/PalomarChallenge.lean` & `lean/PalomarSolution.lean`: Zero-import statement contract (`trust_level: high`) and byte-exact solution wrapper.
+## What to verify
 
-## Reproduction
+| Declaration | What it checks |
+| --- | --- |
+| [`Boundary.separation`](lean/Strict.lean) | A reachable last decision separates the old rule from the corrected rule. |
+| [`Terminal.mb5_32_strict`](lean/Strict.lean) | The original 16 certificates pass a nonempty reply check. Reflection covers the remaining 16 openings. |
+| [`MatchGame.line_iff` and `rules_iff`](lean/MatchGame.lean) | The enumerated line masks and the direct five-point definition agree. Both formulations of the guarded game agree. |
+| [`MatchGame.interval_win`](lean/MatchGame.lean) | The conclusion is `IntervalGame.Claim`, defined without importing the certificate, its masks or its checker. |
+| [`MB5MinimaxCert.Palomar.target_mb5_32_maker_wins`](lean/PalomarSolution.lean) | The guarded rule is carried into the comparison target. |
 
-```bash
+## Reproduce the checks
+
+Use Python 3.12, elan, Lean 4.35.0 and Lake. The package has no Mathlib dependency. From a clean checkout run the following commands.
+
+```sh
+sha256sum -c CHECKSUMS.sha256
+python -I -B review/replay.py
+python -I -B review/parity_check.py
 cd lean
 lake build
 lake env lean -DwarningAsError=true VerifyAxioms.lean
-lake env leanchecker --fresh MB5MinimaxCert
+lake env leanchecker --fresh MatchGame
 lake env leanchecker --fresh PalomarSolution
+cd ..
+python -I -B review/bridge_check.py
 ```
 
-## Honest Verification Boundaries
+The independent Python replay parses the 16 opening files, reconstructs all 112 progressions and checks 79,394 reachable nodes and 1,640,486 replies. Stored nodes have at least four replies. The reply count excludes implicit replies inside forks. Controls cover a drawn last square, a last-square win, an occupied move, a missing reply and an invalid child. The no-line control tests each opening.
 
-AI assistance was used for formalization and certificate emission under human direction. This work has not undergone external peer review. This finite threshold result leaves the unrestricted asymptotic formula sought in Erdős Problem #142 open.
+The corrected opening theorem and the independent interval theorem report `propext`, `Classical.choice` and `Quot.sound`. The challenge file is a comparison template containing one intentional `sorry`. It is excluded from the proof targets. The independently compiled parity test has no proof imports. The checksum file covers the archive contents apart from itself. For provenance, record the Git commit as well as the file digests.
+
+Alexander Stephen Donahue · [ORCID](https://orcid.org/0009-0006-8168-9648) · Apache-2.0. The author used AI assistance for implementation, verification and writing. Independent peer review has yet to take place.
