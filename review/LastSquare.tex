@@ -1,0 +1,67 @@
+\documentclass[11pt]{article}
+\usepackage[letterpaper,margin=1in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[colorlinks=true,allcolors=blue]{hyperref}
+\newtheorem{theorem}{Theorem}
+\pagestyle{empty}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt}
+\begin{document}
+\begin{center}
+{\Large\bfseries The last square in the 32-point progression game}\\[5pt]
+Alexander Stephen Donahue \enspace $\cdot$ \enspace
+\href{https://orcid.org/0009-0006-8168-9648}{0009-0006-8168-9648}\\
+Independent Researcher, Spokane, Washington \enspace $\cdot$ \enspace 20 December 2026
+\end{center}
+\textbf{Question.} Can a certificate of a win continue after Maker takes the last
+square without completing a line? In the
+\href{https://github.com/0thernes/erdos-142-mb5-minimax-lean4/blob/68f6b8f12f60b61eb32edda578ab5b7743fd6463/lean/MB5Core.lean}{original rule},
+the universal test on Breaker's replies then has an empty domain. It therefore
+succeeds. We give a criterion that distinguishes an actual win from this case.
+
+The board is $V=\{0,\dots,31\}$. For Maker's set $M$, write $A(M)$ if
+$\{a,a+d,\ldots,a+4d\}\subseteq M$ for some integers $a\ge0$, $d\ge1$ with
+$a+4d<32$. Let $B$ be Breaker's set and $F=V\setminus(M\cup B)$. Write
+$W(M,B)$ for the corrected inductive predicate at a Maker turn. Its three
+rules admit an existing line, a legal move completing a line, or a legal
+move with at least one legal reply for which \emph{every} legal reply leads
+to another winning position. In particular, continuing play requires a
+witness that a reply exists.
+
+\begin{theorem}
+For every pair of board masks with $F=\{x\}$,
+\[
+      W(M,B)\quad\Longleftrightarrow\quad A(M\cup\{x\}).
+\]
+\end{theorem}
+\begin{proof}
+A line present before the move persists after adding $x$. An immediate
+winning move must take $x$ by uniqueness. A continuation would supply a
+reply $y$ free after taking $x$. Such a $y$ was free before the move and
+differs from $x$, contradicting uniqueness. These cases exhaust the rules.
+Conversely, $x$ is legal and the line after taking it suffices by the
+immediate-win rule.
+\end{proof}
+\textbf{Regression tests.} Square zero is the low bit. Both rows start
+with 15 Maker and 16 Breaker squares. Neither starts with a Maker line.
+\begin{center}
+\begin{tabular}{rrcl}
+\hline
+Maker mask & Breaker mask & Free square & Result after moving\\
+\hline
+$655938969$ & $1491544678$ & 31 & No line\\
+$2803422616$ & $1491544675$ & 2 & Line completed\\
+\hline
+\end{tabular}
+\end{center}
+The first row reproduces
+\href{https://github.com/0thernes/erdos-142-mb5-minimax-lean4/issues/1}{issue 1}.
+Lean checks \texttt{LastSquare.last\_iff}, \texttt{issue\_one} and
+\texttt{last\_win} against \texttt{IntervalGame.Wins}. The finite tests use
+\texttt{MatchGame.line\_iff} to replace existential line search by a mask test.
+These checks concern the terminal rule. The opening strategy and any lower
+bound on the board size require separate arguments.
+
+{\small AI-assisted research note. No claim of priority or independent peer review.}
+\end{document}

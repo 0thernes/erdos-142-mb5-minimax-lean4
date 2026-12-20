@@ -41,6 +41,12 @@ jobs:
           lake env lean -DwarningAsError=true VerifyAxioms.lean | tee "$RUNNER_TEMP/dependencies.txt"
           grep -Fx "'MB5MinimaxCert.Palomar.target_mb5_32_maker_wins' depends on axioms: [propext, Classical.choice, Quot.sound]" "$RUNNER_TEMP/dependencies.txt"
 
+      - name: Verify the last-square criterion, the issue 1 draw and an immediate win
+        working-directory: lean
+        run: |
+          lake env lean -j1 -DwarningAsError=true LastSquare.lean > "$RUNNER_TEMP/last-square.actual"
+          diff -u ../review/LastSquare.axioms.txt "$RUNNER_TEMP/last-square.actual"
+
       - name: Recheck the independent game equivalences and axiom reports
         run: python3 -I -B review/bridge_check.py
 

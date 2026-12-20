@@ -22,6 +22,17 @@ In [version 1](https://github.com/0thernes/erdos-142-mb5-minimax-lean4/tree/68f6
 | [`MatchGame.interval_win`](lean/MatchGame.lean) | The conclusion is `IntervalGame.Claim`, defined without importing the certificate, its masks or its checker. |
 | [`MB5MinimaxCert.Palomar.target_mb5_32_maker_wins`](lean/PalomarSolution.lean) | The guarded rule is carried into the comparison target. |
 
+## The final move
+
+For **any pair of masks with exactly one free square** x, Maker wins if and only if adding x leaves Maker with five points in arithmetic progression. The equivalence includes the case in which a line already exists. It is independent of the opening strategy.
+
+[Proof in Lean](lean/LastSquare.lean) · [One-page derivation](review/LastSquare.pdf) · [TeX source](review/LastSquare.tex) · [Dependencies](review/LastSquare.axioms.txt)
+
+| Test | Maker mask | Breaker mask | Free square | Expected result |
+|---|---:|---:|---:|---|
+| [Issue 1](https://github.com/0thernes/erdos-142-mb5-minimax-lean4/issues/1) | 655938969 | 1491544678 | 31 | No win after filling the board |
+| Winning last move | 2803422616 | 1491544675 | 2 | Maker completes 2, 8, 14, 20, 26 |
+
 ## Reproduce the checks
 
 Use Python 3.12, elan, Lean 4.35.0 and Lake. The package has no Mathlib dependency. From a clean checkout run the following commands.
@@ -32,6 +43,8 @@ python -I -B review/replay.py
 python -I -B review/parity_check.py
 cd lean
 lake build
+lake env lean -j1 -DwarningAsError=true LastSquare.lean > ../last-square.actual
+diff -u ../review/LastSquare.axioms.txt ../last-square.actual
 lake env lean -DwarningAsError=true VerifyAxioms.lean
 lake env leanchecker --fresh MatchGame
 lake env leanchecker --fresh PalomarSolution
